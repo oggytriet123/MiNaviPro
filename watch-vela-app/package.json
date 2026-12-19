@@ -1,0 +1,8 @@
+{
+  "name": "minavi-pro-vela",
+  "version": "1.0.0",
+  "description": "Xiaomi Smart Band 9 Pro (336x480) Vela Quick App for MiNavi Pro",
+  "scripts": {
+    "build": "echo Use Xiaomi AIoT-IDE (Vela Quick App) to compile and sign this project into a .rpk package"
+  }
+}

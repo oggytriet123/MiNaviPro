@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>vi</string>
+	<key>CFBundleDisplayName</key>
+	<string>MiNavi Pro</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>MiNavi Pro sử dụng Bluetooth để kiểm tra kết nối với Xiaomi Smart Band 9 Pro trước khi đồng bộ chỉ đường.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>MiNavi Pro cần quyền vị trí chạy nền để tiếp tục dẫn đường chính xác và gửi chỉ dẫn sang Mi Band 9 Pro ngay cả khi khóa màn hình.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>MiNavi Pro cần vị trí GPS của bạn để định vị trên bản đồ và dẫn đường theo từng ngã rẽ.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>MiNavi Pro sử dụng mạng nội bộ để truyền dữ liệu Mini-Map thời gian thực sang Watch Bridge / giả lập Mi Band 9 Pro.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string></string>
+	</dict>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+		<string>location-services</string>
+		<string>gps</string>
+	</array>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+</dict>
+</plist>

@@ -1,0 +1,12 @@
+# Xcode / iOS
+ios-app/MiNaviPro.xcodeproj/
+ios-app/build/
+ios-app/dist/
+ios-app/*.ipa
+.DS_Store
+
+# Vela / Node
+watch-vela-app/dist/
+watch-vela-app/build/
+node_modules/
+*.log

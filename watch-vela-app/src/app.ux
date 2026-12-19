@@ -1,0 +1,10 @@
+<script>
+export default {
+  onCreate() {
+    console.info('[MiNavi Pro Vela] App created for Mi Band 9 Pro (336x480)')
+  },
+  onDestroy() {
+    console.info('[MiNavi Pro Vela] App destroyed')
+  }
+}
+</script>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Band 9 Pro (336×480) • MiNavi Pro Live Viewer</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0f14;
+      --panel: #131a23;
+      --border: #263242;
+      --accent: #00e5ff;
+      --green: #4ade80;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #142230, var(--bg) 65%);
+      color: #f3f4f6;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      gap: 36px;
+      flex-wrap: wrap;
+    }
+
+    /* Realistic Mi Band 9 Pro metallic bezel (exact 336x480 screen inside) */
+    .band-bezel {
+      width: 364px;
+      height: 508px;
+      padding: 14px;
+      border-radius: 66px;
+      background: linear-gradient(145deg, #3c434d, #181c22 55%, #2b313b);
+      box-shadow:
+        0 28px 65px rgba(0, 0, 0, 0.72),
+        inset 0 2px 3px rgba(255, 255, 255, 0.25);
+      transition: transform 0.12s ease;
+    }
+
+    .band-bezel.vibrate {
+      animation: buzz 0.35s ease;
+    }
+
+    @keyframes buzz {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-4px); }
+      40% { transform: translateX(4px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+
+    .screen {
+      width: 336px;
+      height: 480px;
+      border-radius: 52px;
+      background: #000000;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wait-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 26px;
+      text-align: center;
+    }
+
+    .radar-ring {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      border: 3px solid var(--accent);
+      background: #07222b;
+      display: grid;
+      place-items: center;
+      font-size: 46px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 28px rgba(0, 229, 255, 0.28);
+    }
+
+    .wait-title { font-size: 28px; font-weight: 800; margin-bottom: 10px; }
+    .wait-sub { font-size: 18px; color: var(--accent); margin-bottom: 10px; }
+    .wait-hint { font-size: 14px; color: #8a95a5; line-height: 1.4; }
+
+    .nav-wrap {
+      width: 336px;
+      height: 480px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-card {
+      height: 186px;
+      background: #083d2e;
+      padding: 24px 18px 12px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 6px;
+    }
+
+    .arrow-glyph {
+      font-size: 56px;
+      line-height: 1;
+      color: var(--accent);
+      min-width: 58px;
+      text-align: center;
+    }
+
+    .dist-val { font-size: 38px; font-weight: 800; line-height: 1.05; }
+    .action-sub { font-size: 18px; color: #a7f3d0; font-weight: 600; }
+    .street-line {
+      font-size: 19px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .map-box {
+      height: 236px;
+      width: 336px;
+      position: relative;
+      background: #000;
+    }
+
+    .mode-tag {
+      position: absolute;
+      top: 6px;
+      right: 14px;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .bottom-bar {
+      height: 58px;
+      background: #11161d;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+    }
+
+    .speed-txt { color: var(--accent); font-size: 19px; }
+    .meta-txt { color: #e5e7eb; font-size: 17px; }
+
+    .big-wrap {
+      width: 336px;
+      height: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 24px;
+      text-align: center;
+    }
+
+    .big-arrow { font-size: 118px; color: var(--accent); line-height: 1; }
+    .big-dist { font-size: 56px; font-weight: 900; }
+    .big-action { font-size: 24px; color: var(--green); font-weight: 700; }
+    .big-street { font-size: 21px; color: #f3f4f6; padding: 0 18px; }
+
+    .info-panel {
+      max-width: 380px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      width: fit-content;
+    }
+
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #f59e0b; }
+    .dot.live { background: var(--green); box-shadow: 0 0 10px var(--green); }
+
+    .ancs-preview {
+      background: #0d131a;
+      border: 1px solid #263547;
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .ancs-label { font-size: 11px; color: #94a3b8; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .ancs-title { font-size: 16px; font-weight: 800; color: #fff; }
+    .ancs-body { font-size: 13px; color: #cbd5e1; margin-top: 2px; }
+
+    .hint-list { font-size: 13px; color: #94a3b8; line-height: 1.55; padding-left: 18px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="band-bezel" id="bezel">
+    <div class="screen" id="screen" title="Chạm màn hình đồng hồ để đổi giữa Mini-Map và Chữ lớn">
+      <!-- Waiting state -->
+      <div class="wait-wrap" id="stateWait">
+        <div class="radar-ring">🧭</div>
+        <div class="wait-title">MiNavi Pro</div>
+        <div class="wait-sub">Đang chờ kết nối từ iPhone...</div>
+        <div class="wait-hint">Bắt đầu dẫn đường trên iPhone để đồng bộ hiển thị lên Mi Band 9 Pro</div>
+      </div>
+
+      <!-- Arrived state -->
+      <div class="wait-wrap hidden" id="stateArrived">
+        <div class="radar-ring" style="border-color:#4ade80;background:#0e4a31;">🏁</div>
+        <div class="wait-title" style="color:#4ade80;">Đã đến nơi</div>
+        <div class="wait-sub" id="arrivedName" style="color:#fff;"></div>
+      </div>
+
+      <!-- Mode A: 2-Tier G-Navi (Arrow + Mini-Map) -->
+      <div class="nav-wrap hidden" id="stateMiniMap">
+        <div class="top-card">
+          <div class="top-row">
+            <div class="arrow-glyph" id="mmArrow">⬆</div>
+            <div>
+              <div class="dist-val" id="mmDist">0 m</div>
+              <div class="action-sub" id="mmAction">Đi thẳng</div>
+            </div>
+          </div>
+          <div class="street-line" id="mmStreet">—</div>
+        </div>
+        <div class="map-box">
+          <canvas id="minimapCanvas" width="336" height="236"></canvas>
+          <div class="mode-tag">MINI-MAP • Chạm đổi</div>
+        </div>
+        <div class="bottom-bar">
+          <span class="speed-txt" id="mmSpeed">0 km/h</span>
+          <span class="meta-txt" id="mmMeta">0 m • 1p</span>
+        </div>
+      </div>
+
+      <!-- Mode B: Big Text under sunlight -->
+      <div class="big-wrap hidden" id="stateBigText">
+        <div style="font-size:12px;color:#6b7280;">CHỮ LỚN • Chạm về Mini-Map</div>
+        <div class="big-arrow" id="btArrow">⬆</div>
+        <div class="big-dist" id="btDist">0 m</div>
+        <div class="big-action" id="btAction">Đi thẳng</div>
+        <div class="big-street" id="btStreet">—</div>
+        <div class="bottom-bar" style="width:100%;">
+          <span class="speed-txt" id="btSpeed">0 km/h</span>
+          <span class="meta-txt" id="btMeta">0 m • 1p</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="info-panel">
+    <div class="badge">
+      <span class="dot" id="connDot"></span>
+      <span id="connLabel">Chờ iPhone kết nối WebSocket</span>
+    </div>
+    <h2 style="font-size:18px;">Mi Band 9 Pro • 336×480 Live Bridge</h2>
+    <div class="ancs-preview">
+      <div class="ancs-label">Xem trước thông báo ANCS (Mi Fitness)</div>
+      <div class="ancs-title" id="ancsTitle">Chưa có lệnh rẽ</div>
+      <div class="ancs-body" id="ancsBody">Mở MiNavi Pro trên iPhone và bắt đầu dẫn đường</div>
+    </div>
+    <ul class="hint-list">
+      <li>Nhập địa chỉ <code>ws://&lt;IP-PC&gt;:8765</code> vào mục <b>Kết nối Mi Band 9 Pro</b> trên iPhone.</li>
+      <li>Màn hình đồng hồ chỉ hiển thị sau khi iPhone kết nối và truyền dữ liệu thật.</li>
+      <li><b>Chạm vào màn hình đồng hồ</b> để đổi giữa chế độ <b>Mini-Map 2 tầng</b> và <b>Chữ cực to dưới nắng</b>.</li>
+    </ul>
+  </aside>
+
+  <script type="module">
+    import { drawMiniMap, formatDistance, formatEta } from '/minimap.js';
+
+    const bezel = document.getElementById('bezel');
+    const screen = document.getElementById('screen');
+    const stateWait = document.getElementById('stateWait');
+    const stateArrived = document.getElementById('stateArrived');
+    const stateMiniMap = document.getElementById('stateMiniMap');
+    const stateBigText = document.getElementById('stateBigText');
+    const canvas = document.getElementById('minimapCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let displayMode = 'minimap'; // 'minimap' | 'bigtext'
+    let currentPayload = null;
+    let lastPacketAt = 0;
+
+    function showOnly(el) {
+      [stateWait, stateArrived, stateMiniMap, stateBigText].forEach((node) => {
+        node.classList.toggle('hidden', node !== el);
+      });
+    }
+
+    function render(payload) {
+      if (!payload || payload.type === 'nav_end' || payload.state === 'idle' || !payload.connected) {
+        currentPayload = null;
+        showOnly(stateWait);
+        document.getElementById('connDot').classList.remove('live');
+        document.getElementById('connLabel').textContent = 'Chờ iPhone kết nối WebSocket';
+        return;
+      }
+
+      currentPayload = payload;
+      lastPacketAt = Date.now();
+      document.getElementById('connDot').classList.add('live');
+      document.getElementById('connLabel').textContent = 'Đang nhận GPS thật từ iPhone';
+
+      const distText = formatDistance(payload.nextTurnDistanceMeters);
+      const remText = formatDistance(payload.remainingDistanceMeters);
+      const etaText = formatEta(payload.etaSeconds);
+      const speedText = `${payload.speedKmh || 0} km/h`;
+      const metaText = `${remText} • ${etaText}`;
+
+      document.getElementById('ancsTitle').textContent = `${payload.arrow || '⬆'} ${distText.replace(' ', '')} • ${payload.actionText || ''}`;
+      document.getElementById('ancsBody').textContent = `${payload.streetName || '—'} | ${remText.replace(' ', '')} • ${etaText}`;
+
+      if (payload.state === 'arrived') {
+        document.getElementById('arrivedName').textContent = payload.streetName || '';
+        showOnly(stateArrived);
+      } else if (displayMode === 'minimap') {
+        document.getElementById('mmArrow').textContent = payload.arrow || '⬆';
+        document.getElementById('mmDist').textContent = distText;
+        document.getElementById('mmAction').textContent = payload.actionText || '';
+        document.getElementById('mmStreet').textContent = payload.streetName || '—';
+        document.getElementById('mmSpeed').textContent = speedText;
+        document.getElementById('mmMeta').textContent = metaText;
+        showOnly(stateMiniMap);
+        drawMiniMap(ctx, 336, 236, payload);
+      } else {
+        document.getElementById('btArrow').textContent = payload.arrow || '⬆';
+        document.getElementById('btDist').textContent = distText;
+        document.getElementById('btAction').textContent = payload.actionText || '';
+        document.getElementById('btStreet').textContent = payload.streetName || '—';
+        document.getElementById('btSpeed').textContent = speedText;
+        document.getElementById('btMeta').textContent = metaText;
+        showOnly(stateBigText);
+      }
+
+      if (payload.alertLevel && payload.alertLevel > 0) {
+        bezel.classList.remove('vibrate');
+        void bezel.offsetWidth;
+        bezel.classList.add('vibrate');
+      }
+    }
+
+    screen.addEventListener('click', () => {
+      if (!currentPayload || currentPayload.state !== 'navigating') return;
+      displayMode = displayMode === 'minimap' ? 'bigtext' : 'minimap';
+      render(currentPayload);
+    });
+
+    const events = new EventSource('/events');
+    events.onmessage = (e) => {
+      try {
+        render(JSON.parse(e.data));
+      } catch {}
+    };
+
+    // Timeout watchdog matching Vela app behavior (12s)
+    setInterval(() => {
+      if (currentPayload && currentPayload.state !== 'arrived' && Date.now() - lastPacketAt > 12000) {
+        render(null);
+      }
+    }, 3000);
+  </script>
+</body>
+</html>
