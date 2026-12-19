@@ -6,6 +6,7 @@
  */
 
 const http = require('http');
+const https = require('https');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -17,8 +18,48 @@ const SHARED_MINIMAP_PATH = path.join(__dirname, '..', 'watch-vela-app', 'src', 
 
 const sseClients = new Set();
 const wsClients = new Set();
+const tileCache = new Map();
+const MAX_TILE_CACHE = 250;
 let latestPayload = null;
 let lastPacketAt = 0;
+
+function fetchOsmTile(z, x, y, res) {
+  const key = `${z}/${x}/${y}`;
+  if (tileCache.has(key)) {
+    res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' });
+    res.end(tileCache.get(key));
+    return;
+  }
+
+  const options = {
+    hostname: 'tile.openstreetmap.org',
+    path: `/${z}/${x}/${y}.png`,
+    headers: { 'User-Agent': 'MiNaviPro-WatchBridge/1.0 (+https://github.com/oggytriet123/MiNaviPro)' }
+  };
+
+  https.get(options, (upstream) => {
+    if (upstream.statusCode !== 200) {
+      res.writeHead(upstream.statusCode || 502);
+      res.end();
+      return;
+    }
+    const chunks = [];
+    upstream.on('data', (c) => chunks.push(c));
+    upstream.on('end', () => {
+      const buf = Buffer.concat(chunks);
+      if (tileCache.size >= MAX_TILE_CACHE) {
+        const firstKey = tileCache.keys().next().value;
+        tileCache.delete(firstKey);
+      }
+      tileCache.set(key, buf);
+      res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' });
+      res.end(buf);
+    });
+  }).on('error', () => {
+    res.writeHead(502);
+    res.end();
+  });
+}
 
 function broadcastToViewers(payload) {
   latestPayload = payload;
@@ -47,6 +88,12 @@ const server = http.createServer((req, res) => {
     const js = fs.readFileSync(SHARED_MINIMAP_PATH, 'utf8');
     res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
     res.end(js);
+    return;
+  }
+
+  const tileMatch = req.method === 'GET' && urlPath.match(/^\/tile\/(\d{1,2})\/(\d+)\/(\d+)\.png$/);
+  if (tileMatch) {
+    fetchOsmTile(tileMatch[1], tileMatch[2], tileMatch[3], res);
     return;
   }
 

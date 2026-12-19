@@ -7,6 +7,30 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                // Speed & Watch Display (G-Navigation style)
+                Section(L10n.text("Tốc độ & Cảnh báo", "Speed & Alerts", lang: settings.language)) {
+                    NavigationLink {
+                        SpeedSettingsView()
+                    } label: {
+                        HStack {
+                            Image(systemName: "speedometer")
+                                .foregroundStyle(.blue)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(L10n.text("Tốc độ, Biển giới hạn & Camera", "Speed, Limit Sign & Camera", lang: settings.language))
+                                    .font(.subheadline.weight(.semibold))
+                                let sign = settings.gpsSpeedOffsetKmh >= 0 ? "+" : ""
+                                Text(L10n.text(
+                                    "Giới hạn \(settings.defaultSpeedLimitKmh) km/h • Hiệu chỉnh \(sign)\(settings.gpsSpeedOffsetKmh) km/h",
+                                    "Limit \(settings.defaultSpeedLimitKmh) km/h • Offset \(sign)\(settings.gpsSpeedOffsetKmh) km/h",
+                                    lang: settings.language
+                                ))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+
                 // Language
                 Section(L10n.text("Ngôn ngữ & Giao diện", "Language & Appearance", lang: settings.language)) {
                     Picker(L10n.text("Ngôn ngữ", "Language", lang: settings.language), selection: $settings.language) {

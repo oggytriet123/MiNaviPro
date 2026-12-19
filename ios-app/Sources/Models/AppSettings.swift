@@ -36,6 +36,18 @@ final class AppSettings: ObservableObject {
     @Published var keepScreenAwake: Bool {
         didSet { UserDefaults.standard.set(keepScreenAwake, forKey: Keys.keepAwake) }
     }
+    @Published var showSpeedAndLimit: Bool {
+        didSet { UserDefaults.standard.set(showSpeedAndLimit, forKey: Keys.showSpeedAndLimit) }
+    }
+    @Published var showCameraAlerts: Bool {
+        didSet { UserDefaults.standard.set(showCameraAlerts, forKey: Keys.showCameraAlerts) }
+    }
+    @Published var gpsSpeedOffsetKmh: Int {
+        didSet { UserDefaults.standard.set(gpsSpeedOffsetKmh, forKey: Keys.gpsSpeedOffset) }
+    }
+    @Published var defaultSpeedLimitKmh: Int {
+        didSet { UserDefaults.standard.set(defaultSpeedLimitKmh, forKey: Keys.defaultSpeedLimit) }
+    }
 
     var sortedThresholds: [Int] {
         Array(Set([notifyThresholdFar, notifyThresholdMid, notifyThresholdNear].filter { $0 > 0 }))
@@ -54,6 +66,10 @@ final class AppSettings: ObservableObject {
         static let bridgeURL = "minavi.bridgeURL"
         static let preferDarkNav = "minavi.preferDarkNav"
         static let keepAwake = "minavi.keepAwake"
+        static let showSpeedAndLimit = "minavi.showSpeedAndLimit"
+        static let showCameraAlerts = "minavi.showCameraAlerts"
+        static let gpsSpeedOffset = "minavi.gpsSpeedOffset"
+        static let defaultSpeedLimit = "minavi.defaultSpeedLimit"
     }
 
     init() {
@@ -70,5 +86,14 @@ final class AppSettings: ObservableObject {
         self.watchBridgeURL = defaults.string(forKey: Keys.bridgeURL) ?? "ws://192.168.1.10:8765"
         self.preferDarkDuringNavigation = defaults.object(forKey: Keys.preferDarkNav) as? Bool ?? true
         self.keepScreenAwake = defaults.object(forKey: Keys.keepAwake) as? Bool ?? true
+        self.showSpeedAndLimit = defaults.object(forKey: Keys.showSpeedAndLimit) as? Bool ?? true
+        self.showCameraAlerts = defaults.object(forKey: Keys.showCameraAlerts) as? Bool ?? true
+        self.gpsSpeedOffsetKmh = defaults.object(forKey: Keys.gpsSpeedOffset) as? Int ?? 0
+        self.defaultSpeedLimitKmh = defaults.object(forKey: Keys.defaultSpeedLimit) as? Int ?? 50
+    }
+
+    func calibratedSpeed(rawGpsKmh: Int) -> Int {
+        guard rawGpsKmh > 0 else { return 0 }
+        return max(0, rawGpsKmh + gpsSpeedOffsetKmh)
     }
 }

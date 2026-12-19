@@ -250,20 +250,35 @@ struct ActiveNavigationView: View {
     }
 
     private var speedometerBadge: some View {
-        VStack(spacing: 0) {
-            Text("\(engine.currentSpeedKmh)")
-                .font(.system(size: 24, weight: .heavy, design: .rounded))
-                .monospacedDigit()
-            Text("km/h")
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(.secondary)
+        let isOverspeed = engine.currentSpeedKmh > settings.defaultSpeedLimitKmh
+        return HStack(spacing: 8) {
+            if settings.showSpeedAndLimit {
+                Circle()
+                    .fill(.white)
+                    .frame(width: 48, height: 48)
+                    .overlay(Circle().stroke(Color.red, lineWidth: 5))
+                    .overlay(
+                        Text("\(settings.defaultSpeedLimitKmh)")
+                            .font(.system(size: 18, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.black)
+                    )
+                    .shadow(radius: 4)
+            }
+
+            VStack(spacing: -2) {
+                Text("\(engine.currentSpeedKmh)")
+                    .font(.system(size: 22, weight: .heavy, design: .rounded))
+                    .monospacedDigit()
+                Text("km/h")
+                    .font(.system(size: 9.5, weight: .bold))
+                    .opacity(0.9)
+            }
+            .foregroundStyle(.white)
+            .frame(width: 56, height: 56)
+            .background(isOverspeed ? Color.red : Color(red: 0.12, green: 0.45, blue: 0.92), in: Circle())
+            .overlay(Circle().stroke(Color.white.opacity(0.85), lineWidth: 2))
+            .shadow(radius: 4)
         }
-        .frame(width: 62, height: 62)
-        .background(.ultraThickMaterial, in: Circle())
-        .overlay(
-            Circle().stroke(Color.white.opacity(0.18), lineWidth: 1.5)
-        )
-        .shadow(radius: 4)
     }
 
     private var bandStatusPill: some View {

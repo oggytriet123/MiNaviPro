@@ -45,6 +45,12 @@ final class NavigationEngine: ObservableObject {
     private var lastStreamSentDate: Date = .distantPast
     private var lastAlertLevelForStream: Int = 0
 
+    private static let clockFormatter: DateFormatter = {
+        let df = DateFormatter()
+        df.dateFormat = "HH:mm"
+        return df
+    }()
+
     init(
         locationService: LocationService,
         bandSync: BandSyncManager,
@@ -207,7 +213,8 @@ final class NavigationEngine: ObservableObject {
     // MARK: - Core High-Accuracy Navigation Loop
 
     private func handleLocationUpdate(_ location: CLLocation) {
-        currentSpeedKmh = max(0, Int((max(0, location.speed) * 3.6).rounded()))
+        let rawKmh = max(0, Int((max(0, location.speed) * 3.6).rounded()))
+        currentSpeedKmh = settings.calibratedSpeed(rawGpsKmh: rawKmh)
 
         guard phase == .navigating, let route = activeRoute else { return }
 
@@ -358,6 +365,12 @@ final class NavigationEngine: ObservableObject {
             )
         }
 
+        let currentClock = Self.clockFormatter.string(from: now)
+        let etaClock = Self.clockFormatter.string(from: now.addingTimeInterval(etaSeconds))
+        let simCameraDist: Int? = (settings.showCameraAlerts && locationService.isSimulating && distanceToNextTurnMeters > 80)
+            ? min(450, Int(distanceToNextTurnMeters.rounded()) + 180)
+            : nil
+
         let payload = WatchNavPayload(
             type: "nav_update",
             timestamp: Int64(now.timeIntervalSince1970 * 1000),
@@ -370,7 +383,15 @@ final class NavigationEngine: ObservableObject {
             nextTurnDistanceMeters: Int(distanceToNextTurnMeters.rounded()),
             remainingDistanceMeters: Int(remainingDistanceMeters.rounded()),
             etaSeconds: Int(etaSeconds.rounded()),
+            etaClockText: etaClock,
+            currentTimeText: currentClock,
             speedKmh: currentSpeedKmh,
+            speedLimitKmh: settings.defaultSpeedLimitKmh,
+            showSpeedAndLimit: settings.showSpeedAndLimit,
+            showCameraAlerts: settings.showCameraAlerts,
+            cameraDistanceMeters: simCameraDist,
+            latitude: match.snappedCoordinate.latitude,
+            longitude: match.snappedCoordinate.longitude,
             headingDeg: match.roadBearingDeg,
             alertLevel: alertLevel,
             nextStepArrow: followingStep?.icon.arrowSymbol,

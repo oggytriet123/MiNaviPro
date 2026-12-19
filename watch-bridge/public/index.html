@@ -3,49 +3,81 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mi Band 9 Pro (336×480) • MiNavi Pro Live Viewer</title>
+  <title>Mi Band 9 Pro • MiNavi Pro Live Map Viewer</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #0b0f14;
-      --panel: #131a23;
+      --bg: #0c1118;
+      --panel: #141c26;
       --border: #263242;
       --accent: #00e5ff;
+      --yellow: #ffd54f;
       --green: #4ade80;
+      --blue: #1e73e8;
+      --red: #e53935;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #142230, var(--bg) 65%);
+      background: radial-gradient(circle at top, #162333, var(--bg) 68%);
       color: #f3f4f6;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 24px;
-      gap: 36px;
+      gap: 34px;
       flex-wrap: wrap;
     }
 
-    /* Realistic Mi Band 9 Pro metallic bezel (exact 336x480 screen inside) */
+    .watch-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn {
+      background: #1d2735;
+      color: #f3f4f6;
+      border: 1px solid #314256;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    /* Bezel supports Landscape 480x336 (G-Navi style) and Portrait 336x480 */
     .band-bezel {
-      width: 364px;
-      height: 508px;
       padding: 14px;
-      border-radius: 66px;
-      background: linear-gradient(145deg, #3c434d, #181c22 55%, #2b313b);
+      border-radius: 68px;
+      background: linear-gradient(145deg, #434a54, #171b21 55%, #2f3540);
       box-shadow:
         0 28px 65px rgba(0, 0, 0, 0.72),
         inset 0 2px 3px rgba(255, 255, 255, 0.25);
-      transition: transform 0.12s ease;
+      transition: all 0.2s ease;
     }
 
-    .band-bezel.vibrate {
-      animation: buzz 0.35s ease;
-    }
+    .band-bezel.landscape { width: 508px; height: 364px; }
+    .band-bezel.portrait { width: 364px; height: 508px; }
 
+    .band-bezel.vibrate { animation: buzz 0.35s ease; }
     @keyframes buzz {
       0%, 100% { transform: translateX(0); }
       20% { transform: translateX(-4px); }
@@ -55,134 +87,234 @@
     }
 
     .screen {
-      width: 336px;
-      height: 480px;
-      border-radius: 52px;
+      width: 100%;
+      height: 100%;
+      border-radius: 54px;
       background: #000000;
       overflow: hidden;
       position: relative;
       cursor: pointer;
       user-select: none;
-      display: flex;
-      flex-direction: column;
     }
 
     .wait-wrap {
-      flex: 1;
+      position: absolute;
+      inset: 0;
+      background: #000;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 26px;
       text-align: center;
+      z-index: 20;
     }
 
     .radar-ring {
-      width: 112px;
-      height: 112px;
+      width: 96px;
+      height: 96px;
       border-radius: 50%;
       border: 3px solid var(--accent);
       background: #07222b;
       display: grid;
       place-items: center;
-      font-size: 46px;
-      margin-bottom: 20px;
-      box-shadow: 0 0 28px rgba(0, 229, 255, 0.28);
+      font-size: 40px;
+      margin-bottom: 16px;
+      box-shadow: 0 0 26px rgba(0, 229, 255, 0.25);
     }
 
-    .wait-title { font-size: 28px; font-weight: 800; margin-bottom: 10px; }
-    .wait-sub { font-size: 18px; color: var(--accent); margin-bottom: 10px; }
-    .wait-hint { font-size: 14px; color: #8a95a5; line-height: 1.4; }
+    .wait-title { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+    .wait-sub { font-size: 16px; color: var(--accent); margin-bottom: 8px; }
+    .wait-hint { font-size: 13px; color: #8a95a5; line-height: 1.4; max-width: 300px; }
 
-    .nav-wrap {
-      width: 336px;
-      height: 480px;
+    /* Full-bleed real map canvas */
+    #mapCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* G-Navigation Left Translucent Turn Panel (Landscape) / Top Panel (Portrait) */
+    .turn-panel {
+      position: absolute;
+      background: rgba(15, 20, 28, 0.70);
+      backdrop-filter: blur(4px);
       display: flex;
       flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px 14px;
+      z-index: 5;
     }
 
-    .top-card {
-      height: 186px;
-      background: #083d2e;
-      padding: 24px 18px 12px;
+    .band-bezel.landscape .turn-panel {
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 40%;
+    }
+
+    .band-bezel.portrait .turn-panel {
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 174px;
       border-bottom-left-radius: 22px;
       border-bottom-right-radius: 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
     }
 
-    .top-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
+    .turn-arrow {
+      font-size: 62px;
+      line-height: 1;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .turn-dist {
+      font-size: 40px;
+      font-weight: 900;
+      color: var(--yellow);
+      line-height: 1.05;
       margin-bottom: 6px;
     }
 
-    .arrow-glyph {
-      font-size: 56px;
-      line-height: 1;
-      color: var(--accent);
-      min-width: 58px;
-      text-align: center;
-    }
-
-    .dist-val { font-size: 38px; font-weight: 800; line-height: 1.05; }
-    .action-sub { font-size: 18px; color: #a7f3d0; font-weight: 600; }
-    .street-line {
-      font-size: 19px;
-      font-weight: 600;
-      white-space: nowrap;
+    .turn-street {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-bottom: 6px;
     }
 
-    .map-box {
-      height: 236px;
-      width: 336px;
-      position: relative;
-      background: #000;
+    .turn-eta {
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.86);
     }
 
-    .mode-tag {
+    /* Floating Clock Pill */
+    .clock-pill {
       position: absolute;
-      top: 6px;
-      right: 14px;
-      font-size: 11px;
-      color: #6b7280;
+      background: rgba(0, 0, 0, 0.72);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      z-index: 6;
     }
 
-    .bottom-bar {
-      height: 58px;
-      background: #11161d;
-      padding: 0 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-weight: 700;
-    }
+    .band-bezel.landscape .clock-pill { top: 14px; left: 66%; transform: translateX(-50%); }
+    .band-bezel.portrait .clock-pill { top: 184px; left: 50%; transform: translateX(-50%); }
 
-    .speed-txt { color: var(--accent); font-size: 19px; }
-    .meta-txt { color: #e5e7eb; font-size: 17px; }
-
-    .big-wrap {
-      width: 336px;
-      height: 480px;
+    /* Camera Alert Badge */
+    .camera-badge {
+      position: absolute;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      padding-top: 24px;
-      text-align: center;
+      gap: 4px;
+      z-index: 6;
     }
 
-    .big-arrow { font-size: 118px; color: var(--accent); line-height: 1; }
-    .big-dist { font-size: 56px; font-weight: 900; }
-    .big-action { font-size: 24px; color: var(--green); font-weight: 700; }
-    .big-street { font-size: 21px; color: #f3f4f6; padding: 0 18px; }
+    .band-bezel.landscape .camera-badge { top: 34px; left: 45%; }
+    .band-bezel.portrait .camera-badge { top: 214px; left: 18px; }
+
+    .cam-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 2.5px solid #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    }
+
+    .cam-dist {
+      background: rgba(0, 0, 0, 0.78);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Speed Limit + Speed Circle Cluster (Right side, exact G-Navigation style) */
+    .speed-cluster {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      z-index: 6;
+    }
+
+    .band-bezel.landscape .speed-cluster { right: 20px; top: 50%; transform: translateY(-50%); }
+    .band-bezel.portrait .speed-cluster { right: 16px; bottom: 26px; }
+
+    .limit-sign {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 6px solid var(--red);
+      color: #111827;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      font-weight: 900;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .speed-circle {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 3px solid #ffffff;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .speed-circle.overspeed { background: var(--red); }
+    .speed-num { font-size: 24px; font-weight: 900; }
+    .speed-unit { font-size: 11px; font-weight: 700; margin-top: 2px; }
+
+    /* Sunlight Big-Text Mode */
+    .big-wrap {
+      position: absolute;
+      inset: 0;
+      background: #000000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 20px;
+      text-align: center;
+      z-index: 12;
+    }
+
+    .big-arrow { font-size: 96px; color: #fff; line-height: 1; }
+    .big-dist { font-size: 54px; font-weight: 900; color: var(--yellow); }
+    .big-street { font-size: 22px; font-weight: 700; color: #fff; }
+    .big-meta { font-size: 16px; color: #94a3b8; }
 
     .info-panel {
-      max-width: 380px;
+      max-width: 360px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 20px;
@@ -223,55 +355,61 @@
   </style>
 </head>
 <body>
-  <div class="band-bezel" id="bezel">
-    <div class="screen" id="screen" title="Chạm màn hình đồng hồ để đổi giữa Mini-Map và Chữ lớn">
-      <!-- Waiting state -->
-      <div class="wait-wrap" id="stateWait">
-        <div class="radar-ring">🧭</div>
-        <div class="wait-title">MiNavi Pro</div>
-        <div class="wait-sub">Đang chờ kết nối từ iPhone...</div>
-        <div class="wait-hint">Bắt đầu dẫn đường trên iPhone để đồng bộ hiển thị lên Mi Band 9 Pro</div>
-      </div>
+  <div class="watch-stage">
+    <div class="toolbar">
+      <button class="btn active" id="btnLandscape">Xoay Ngang (G-Navi 480×336)</button>
+      <button class="btn" id="btnPortrait">Xoay Dọc (Mi Band 9 Pro 336×480)</button>
+    </div>
 
-      <!-- Arrived state -->
-      <div class="wait-wrap hidden" id="stateArrived">
-        <div class="radar-ring" style="border-color:#4ade80;background:#0e4a31;">🏁</div>
-        <div class="wait-title" style="color:#4ade80;">Đã đến nơi</div>
-        <div class="wait-sub" id="arrivedName" style="color:#fff;"></div>
-      </div>
+    <div class="band-bezel landscape" id="bezel">
+      <div class="screen" id="screen" title="Chạm màn hình để đổi Bản đồ ↔ Chữ cực to">
+        <!-- Waiting state -->
+        <div class="wait-wrap" id="stateWait">
+          <div class="radar-ring">🧭</div>
+          <div class="wait-title">MiNavi Pro</div>
+          <div class="wait-sub">Đang chờ kết nối từ iPhone...</div>
+          <div class="wait-hint">Bắt đầu dẫn đường trên iPhone để đồng bộ bản đồ trực tiếp lên đồng hồ</div>
+        </div>
 
-      <!-- Mode A: 2-Tier G-Navi (Arrow + Mini-Map) -->
-      <div class="nav-wrap hidden" id="stateMiniMap">
-        <div class="top-card">
-          <div class="top-row">
-            <div class="arrow-glyph" id="mmArrow">⬆</div>
-            <div>
-              <div class="dist-val" id="mmDist">0 m</div>
-              <div class="action-sub" id="mmAction">Đi thẳng</div>
-            </div>
+        <!-- Arrived state -->
+        <div class="wait-wrap hidden" id="stateArrived">
+          <div class="radar-ring" style="border-color:#4ade80;background:#0e4a31;">🏁</div>
+          <div class="wait-title" style="color:#4ade80;">Đã đến nơi</div>
+          <div class="wait-sub" id="arrivedName" style="color:#fff;"></div>
+        </div>
+
+        <!-- Map Mode (exact G-Navigation style) -->
+        <canvas id="mapCanvas" width="480" height="336"></canvas>
+
+        <div class="turn-panel hidden" id="turnPanel">
+          <div class="turn-arrow" id="turnArrow">↰</div>
+          <div class="turn-dist" id="turnDist">120 m</div>
+          <div class="turn-street" id="turnStreet">Lê Thánh Tôn</div>
+          <div class="turn-eta" id="turnEta">2.4 km · Đến 14:45</div>
+        </div>
+
+        <div class="clock-pill hidden" id="clockPill">14:38</div>
+
+        <div class="camera-badge hidden" id="cameraBadge">
+          <div class="cam-icon">📷</div>
+          <div class="cam-dist" id="camDist">350 m</div>
+        </div>
+
+        <div class="speed-cluster hidden" id="speedCluster">
+          <div class="limit-sign" id="limitSign">50</div>
+          <div class="speed-circle" id="speedCircle">
+            <span class="speed-num" id="speedNum">34</span>
+            <span class="speed-unit">km/h</span>
           </div>
-          <div class="street-line" id="mmStreet">—</div>
         </div>
-        <div class="map-box">
-          <canvas id="minimapCanvas" width="336" height="236"></canvas>
-          <div class="mode-tag">MINI-MAP • Chạm đổi</div>
-        </div>
-        <div class="bottom-bar">
-          <span class="speed-txt" id="mmSpeed">0 km/h</span>
-          <span class="meta-txt" id="mmMeta">0 m • 1p</span>
-        </div>
-      </div>
 
-      <!-- Mode B: Big Text under sunlight -->
-      <div class="big-wrap hidden" id="stateBigText">
-        <div style="font-size:12px;color:#6b7280;">CHỮ LỚN • Chạm về Mini-Map</div>
-        <div class="big-arrow" id="btArrow">⬆</div>
-        <div class="big-dist" id="btDist">0 m</div>
-        <div class="big-action" id="btAction">Đi thẳng</div>
-        <div class="big-street" id="btStreet">—</div>
-        <div class="bottom-bar" style="width:100%;">
-          <span class="speed-txt" id="btSpeed">0 km/h</span>
-          <span class="meta-txt" id="btMeta">0 m • 1p</span>
+        <!-- Sunlight Big-Text Mode -->
+        <div class="big-wrap hidden" id="stateBigText">
+          <div style="font-size:12px;color:#64748b;">CHỮ LỚN • Chạm về Bản đồ</div>
+          <div class="big-arrow" id="btArrow">↰</div>
+          <div class="big-dist" id="btDist">120 m</div>
+          <div class="big-street" id="btStreet">Lê Thánh Tôn</div>
+          <div class="big-meta" id="btMeta">34 km/h • 2.4 km · Đến 14:45</div>
         </div>
       </div>
     </div>
@@ -282,45 +420,177 @@
       <span class="dot" id="connDot"></span>
       <span id="connLabel">Chờ iPhone kết nối WebSocket</span>
     </div>
-    <h2 style="font-size:18px;">Mi Band 9 Pro • 336×480 Live Bridge</h2>
+    <h2 style="font-size:18px;">Mi Band 9 Pro • Bản Đồ G-Navi</h2>
     <div class="ancs-preview">
-      <div class="ancs-label">Xem trước thông báo ANCS (Mi Fitness)</div>
+      <div class="ancs-label">Thông báo ANCS gửi sang Mi Band 9 Pro (iPhone)</div>
       <div class="ancs-title" id="ancsTitle">Chưa có lệnh rẽ</div>
       <div class="ancs-body" id="ancsBody">Mở MiNavi Pro trên iPhone và bắt đầu dẫn đường</div>
     </div>
     <ul class="hint-list">
-      <li>Nhập địa chỉ <code>ws://&lt;IP-PC&gt;:8765</code> vào mục <b>Kết nối Mi Band 9 Pro</b> trên iPhone.</li>
-      <li>Màn hình đồng hồ chỉ hiển thị sau khi iPhone kết nối và truyền dữ liệu thật.</li>
-      <li><b>Chạm vào màn hình đồng hồ</b> để đổi giữa chế độ <b>Mini-Map 2 tầng</b> và <b>Chữ cực to dưới nắng</b>.</li>
+      <li>Màn hình đồng hồ tự tải <b>bản đồ đường phố thật (OpenStreetMap)</b> xoay theo hướng xe chạy khi nhận tọa độ từ iPhone.</li>
+      <li>Hiển thị đầy đủ: mũi tên trắng, số mét màu vàng, biển giới hạn đỏ, tốc độ đã hiệu chỉnh GPS và camera.</li>
+      <li><b>Chạm màn hình đồng hồ</b> để đổi giữa chế độ <b>Bản đồ</b> và <b>Chữ cực to dưới nắng</b>.</li>
     </ul>
   </aside>
 
   <script type="module">
-    import { drawMiniMap, formatDistance, formatEta } from '/minimap.js';
+    import { formatDistance, formatEta } from '/minimap.js';
 
     const bezel = document.getElementById('bezel');
     const screen = document.getElementById('screen');
-    const stateWait = document.getElementById('stateWait');
-    const stateArrived = document.getElementById('stateArrived');
-    const stateMiniMap = document.getElementById('stateMiniMap');
-    const stateBigText = document.getElementById('stateBigText');
-    const canvas = document.getElementById('minimapCanvas');
+    const canvas = document.getElementById('mapCanvas');
     const ctx = canvas.getContext('2d');
 
-    let displayMode = 'minimap'; // 'minimap' | 'bigtext'
+    const stateWait = document.getElementById('stateWait');
+    const stateArrived = document.getElementById('stateArrived');
+    const stateBigText = document.getElementById('stateBigText');
+    const turnPanel = document.getElementById('turnPanel');
+    const clockPill = document.getElementById('clockPill');
+    const cameraBadge = document.getElementById('cameraBadge');
+    const speedCluster = document.getElementById('speedCluster');
+
+    let orientation = 'landscape'; // 'landscape' (480x336) | 'portrait' (336x480)
+    let displayMode = 'map'; // 'map' | 'bigtext'
     let currentPayload = null;
     let lastPacketAt = 0;
 
-    function showOnly(el) {
-      [stateWait, stateArrived, stateMiniMap, stateBigText].forEach((node) => {
-        node.classList.toggle('hidden', node !== el);
-      });
+    // Browser OSM Tile Image Cache
+    const tileImages = new Map();
+
+    function latLonToTileFloat(lat, lon, z) {
+      const n = Math.pow(2, z);
+      const x = ((lon + 180) / 360) * n;
+      const latRad = (lat * Math.PI) / 180;
+      const y = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+      return { x, y };
+    }
+
+    function getTileImage(z, x, y) {
+      const key = `${z}/${x}/${y}`;
+      if (tileImages.has(key)) return tileImages.get(key);
+      const img = new Image();
+      img.onload = () => {
+        if (currentPayload) drawRealStreetMap(currentPayload);
+      };
+      img.src = `/tile/${z}/${x}/${y}.png`;
+      tileImages.set(key, img);
+      return img;
+    }
+
+    function drawRealStreetMap(payload) {
+      const w = orientation === 'landscape' ? 480 : 336;
+      const h = orientation === 'landscape' ? 336 : 480;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+
+      // Daylight map fallback background
+      ctx.fillStyle = '#edf0f3';
+      ctx.fillRect(0, 0, w, h);
+
+      // Center vehicle slightly right in landscape (to leave room for left turn panel)
+      // or lower-center in portrait (to leave room for top turn panel)
+      const cx = orientation === 'landscape' ? Math.round(w * 0.64) : Math.round(w * 0.50);
+      const cy = orientation === 'landscape' ? Math.round(h * 0.66) : Math.round(h * 0.72);
+      const headingRad = ((payload.headingDeg || 0) * Math.PI) / 180;
+
+      const zoom = 17;
+      const lat = payload.latitude || 0;
+      const lon = payload.longitude || 0;
+
+      // 1. Draw rotated real OpenStreetMap street tiles
+      if (Math.abs(lat) > 0.001 && Math.abs(lon) > 0.001) {
+        const tf = latLonToTileFloat(lat, lon, zoom);
+        const baseX = Math.floor(tf.x);
+        const baseY = Math.floor(tf.y);
+        const fracX = (tf.x - baseX) * 256;
+        const fracY = (tf.y - baseY) * 256;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-headingRad);
+        for (let dx = -2; dx <= 2; dx++) {
+          for (let dy = -2; dy <= 2; dy++) {
+            const img = getTileImage(zoom, baseX + dx, baseY + dy);
+            if (img.complete && img.naturalWidth > 0) {
+              ctx.drawImage(img, dx * 256 - fracX, dy * 256 - fracY, 256, 256);
+            }
+          }
+        }
+        ctx.restore();
+      }
+
+      // Calculate exact pixels-per-meter at this latitude and zoom 17
+      const metersPerPixel = (156543.03392 * Math.cos((lat * Math.PI) / 180)) / Math.pow(2, zoom);
+      const pxPerMeter = metersPerPixel > 0 ? 1 / metersPerPixel : 0.9;
+
+      const cosH = Math.cos(headingRad);
+      const sinH = Math.sin(headingRad);
+      const project = (pt) => {
+        const rx = pt.x * cosH - pt.y * sinH;
+        const ry = pt.x * sinH + pt.y * cosH;
+        return { px: cx + rx * pxPerMeter, py: cy - ry * pxPerMeter };
+      };
+
+      // 2. Draw vivid G-Navigation blue route line with crisp white casing
+      const pts = Array.isArray(payload.miniMapPoints) ? payload.miniMapPoints : [];
+      if (pts.length >= 2) {
+        ctx.beginPath();
+        const first = project(pts[0]);
+        ctx.moveTo(first.px, first.py);
+        for (let i = 1; i < pts.length; i++) {
+          const p = project(pts[i]);
+          ctx.lineTo(p.px, p.py);
+        }
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 14;
+        ctx.stroke();
+
+        ctx.strokeStyle = '#1565c0';
+        ctx.lineWidth = 9;
+        ctx.stroke();
+      }
+
+      // 3. Vehicle white circle + blue navigation arrow (exact Image 2 style)
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.beginPath();
+      ctx.arc(0, 0, 20, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(0,0,0,0.3)';
+      ctx.shadowBlur = 8;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.beginPath();
+      ctx.moveTo(0, -12);
+      ctx.lineTo(9, 9);
+      ctx.lineTo(0, 4);
+      ctx.lineTo(-9, 9);
+      ctx.closePath();
+      ctx.fillStyle = '#1e73e8';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function setNavVisibility(visible) {
+      turnPanel.classList.toggle('hidden', !visible);
+      clockPill.classList.toggle('hidden', !visible);
+      speedCluster.classList.toggle('hidden', !visible || (currentPayload && currentPayload.showSpeedAndLimit === false));
+      const showCam = visible && currentPayload && currentPayload.showCameraAlerts !== false && currentPayload.cameraDistanceMeters;
+      cameraBadge.classList.toggle('hidden', !showCam);
     }
 
     function render(payload) {
       if (!payload || payload.type === 'nav_end' || payload.state === 'idle' || !payload.connected) {
         currentPayload = null;
-        showOnly(stateWait);
+        stateWait.classList.remove('hidden');
+        stateArrived.classList.add('hidden');
+        stateBigText.classList.add('hidden');
+        setNavVisibility(false);
         document.getElementById('connDot').classList.remove('live');
         document.getElementById('connLabel').textContent = 'Chờ iPhone kết nối WebSocket';
         return;
@@ -329,37 +599,53 @@
       currentPayload = payload;
       lastPacketAt = Date.now();
       document.getElementById('connDot').classList.add('live');
-      document.getElementById('connLabel').textContent = 'Đang nhận GPS thật từ iPhone';
+      document.getElementById('connLabel').textContent = 'Đang nhận bản đồ & GPS thật từ iPhone';
 
       const distText = formatDistance(payload.nextTurnDistanceMeters);
       const remText = formatDistance(payload.remainingDistanceMeters);
-      const etaText = formatEta(payload.etaSeconds);
-      const speedText = `${payload.speedKmh || 0} km/h`;
-      const metaText = `${remText} • ${etaText}`;
+      const etaShort = formatEta(payload.etaSeconds);
+      const etaClock = payload.etaClockText || etaShort;
+      const nowClock = payload.currentTimeText || new Date().toTimeString().slice(0, 5);
+      const speed = payload.speedKmh || 0;
+      const limit = payload.speedLimitKmh || 50;
 
       document.getElementById('ancsTitle').textContent = `${payload.arrow || '⬆'} ${distText.replace(' ', '')} • ${payload.actionText || ''}`;
-      document.getElementById('ancsBody').textContent = `${payload.streetName || '—'} | ${remText.replace(' ', '')} • ${etaText}`;
+      document.getElementById('ancsBody').textContent = `${payload.streetName || '—'} | ${remText.replace(' ', '')} • ${etaShort}`;
+
+      stateWait.classList.add('hidden');
 
       if (payload.state === 'arrived') {
         document.getElementById('arrivedName').textContent = payload.streetName || '';
-        showOnly(stateArrived);
-      } else if (displayMode === 'minimap') {
-        document.getElementById('mmArrow').textContent = payload.arrow || '⬆';
-        document.getElementById('mmDist').textContent = distText;
-        document.getElementById('mmAction').textContent = payload.actionText || '';
-        document.getElementById('mmStreet').textContent = payload.streetName || '—';
-        document.getElementById('mmSpeed').textContent = speedText;
-        document.getElementById('mmMeta').textContent = metaText;
-        showOnly(stateMiniMap);
-        drawMiniMap(ctx, 336, 236, payload);
-      } else {
+        stateArrived.classList.remove('hidden');
+        stateBigText.classList.add('hidden');
+        setNavVisibility(false);
+        return;
+      }
+
+      stateArrived.classList.add('hidden');
+
+      if (displayMode === 'bigtext') {
         document.getElementById('btArrow').textContent = payload.arrow || '⬆';
         document.getElementById('btDist').textContent = distText;
-        document.getElementById('btAction').textContent = payload.actionText || '';
         document.getElementById('btStreet').textContent = payload.streetName || '—';
-        document.getElementById('btSpeed').textContent = speedText;
-        document.getElementById('btMeta').textContent = metaText;
-        showOnly(stateBigText);
+        document.getElementById('btMeta').textContent = `${speed} km/h • ${remText} · Đến ${etaClock}`;
+        stateBigText.classList.remove('hidden');
+        setNavVisibility(false);
+      } else {
+        stateBigText.classList.add('hidden');
+        document.getElementById('turnArrow').textContent = payload.arrow || '⬆';
+        document.getElementById('turnDist').textContent = distText;
+        document.getElementById('turnStreet').textContent = payload.streetName || '—';
+        document.getElementById('turnEta').textContent = `${remText} · Đến ${etaClock}`;
+        clockPill.textContent = nowClock;
+        document.getElementById('limitSign').textContent = limit;
+        document.getElementById('speedNum').textContent = speed;
+        document.getElementById('speedCircle').classList.toggle('overspeed', speed > limit);
+        if (payload.cameraDistanceMeters) {
+          document.getElementById('camDist').textContent = `${payload.cameraDistanceMeters} m`;
+        }
+        setNavVisibility(true);
+        drawRealStreetMap(payload);
       }
 
       if (payload.alertLevel && payload.alertLevel > 0) {
@@ -369,9 +655,27 @@
       }
     }
 
+    document.getElementById('btnLandscape').addEventListener('click', () => {
+      orientation = 'landscape';
+      bezel.classList.add('landscape');
+      bezel.classList.remove('portrait');
+      document.getElementById('btnLandscape').classList.add('active');
+      document.getElementById('btnPortrait').classList.remove('active');
+      if (currentPayload) render(currentPayload);
+    });
+
+    document.getElementById('btnPortrait').addEventListener('click', () => {
+      orientation = 'portrait';
+      bezel.classList.add('portrait');
+      bezel.classList.remove('landscape');
+      document.getElementById('btnPortrait').classList.add('active');
+      document.getElementById('btnLandscape').classList.remove('active');
+      if (currentPayload) render(currentPayload);
+    });
+
     screen.addEventListener('click', () => {
       if (!currentPayload || currentPayload.state !== 'navigating') return;
-      displayMode = displayMode === 'minimap' ? 'bigtext' : 'minimap';
+      displayMode = displayMode === 'map' ? 'bigtext' : 'map';
       render(currentPayload);
     });
 
@@ -382,7 +686,6 @@
       } catch {}
     };
 
-    // Timeout watchdog matching Vela app behavior (12s)
     setInterval(() => {
       if (currentPayload && currentPayload.state !== 'arrived' && Date.now() - lastPacketAt > 12000) {
         render(null);

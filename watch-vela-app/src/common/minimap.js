@@ -1,6 +1,6 @@
 /**
- * High-contrast Canvas 2D renderer tailored for Xiaomi Smart Band 9 Pro (336x480 AMOLED).
- * Draws heading-up Mini-Map polylines and crisp vector turn arrows.
+ * High-contrast Canvas 2D renderer tailored for Xiaomi Smart Band 9 Pro (336x480)
+ * styled after G-Navigation (daylight street grid, bold blue route line, white-circle vehicle chevron).
  */
 
 export function formatDistance(meters) {
@@ -21,30 +21,37 @@ export function formatEta(seconds) {
 }
 
 export function drawMiniMap(ctx, width, height, payload) {
-  // Pure AMOLED black background
-  ctx.fillStyle = '#000000'
+  // Daylight map canvas matching G-Navigation readability
+  ctx.fillStyle = '#edf0f3'
   ctx.fillRect(0, 0, width, height)
 
   const cx = width / 2
-  const cy = Math.round(height * 0.72)
+  const cy = Math.round(height * 0.70)
+  const metersToPx = 0.92
 
-  // Subtle range rings (100m, 200m) for distance intuition
-  const metersToPx = 0.88 // ~220m visible ahead
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)'
-  ctx.lineWidth = 1
-  for (const ringMeters of [100, 200]) {
+  // Subtle rotated street grid lines for spatial movement cues
+  const headingRad = ((payload.headingDeg || 0) * Math.PI) / 180
+  ctx.save()
+  ctx.translate(cx, cy)
+  ctx.rotate(-headingRad)
+  ctx.strokeStyle = '#ffffff'
+  ctx.lineWidth = 4
+  for (let g = -240; g <= 240; g += 60) {
     ctx.beginPath()
-    ctx.arc(cx, cy, ringMeters * metersToPx, 0, Math.PI * 2)
+    ctx.moveTo(g, -260)
+    ctx.lineTo(g, 260)
+    ctx.stroke()
+
+    ctx.beginPath()
+    ctx.moveTo(-260, g)
+    ctx.lineTo(260, g)
     ctx.stroke()
   }
+  ctx.restore()
 
-  // Heading-up rotation: rotate world (East=+x, North=+y) by vehicle heading so forward is UP (-y on canvas)
-  const headingRad = ((payload.headingDeg || 0) * Math.PI) / 180
   const cosH = Math.cos(headingRad)
   const sinH = Math.sin(headingRad)
-
   const projectPoint = (pt) => {
-    // Rotate clockwise by heading to align heading with +Y (up)
     const rx = pt.x * cosH - pt.y * sinH
     const ry = pt.x * sinH + pt.y * cosH
     return {
@@ -53,9 +60,9 @@ export function drawMiniMap(ctx, width, height, payload) {
     }
   }
 
+  // Bold blue route line with crisp white border
   const pts = Array.isArray(payload.miniMapPoints) ? payload.miniMapPoints : []
   if (pts.length >= 2) {
-    // Outer soft glow road casing
     ctx.beginPath()
     const first = projectPoint(pts[0])
     ctx.moveTo(first.px, first.py)
@@ -63,45 +70,46 @@ export function drawMiniMap(ctx, width, height, payload) {
       const p = projectPoint(pts[i])
       ctx.lineTo(p.px, p.py)
     }
-    ctx.strokeStyle = 'rgba(0, 229, 255, 0.28)'
-    ctx.lineWidth = 14
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
+    ctx.strokeStyle = '#ffffff'
+    ctx.lineWidth = 14
     ctx.stroke()
 
-    // Core high-contrast route polyline
-    ctx.strokeStyle = '#00E5FF'
-    ctx.lineWidth = 6
+    ctx.strokeStyle = '#1565c0'
+    ctx.lineWidth = 8
     ctx.stroke()
   }
 
-  // Highlight upcoming maneuver junction point
+  // Upcoming turn highlight dot
   if (payload.nextTurnPoint) {
     const tp = projectPoint(payload.nextTurnPoint)
     ctx.beginPath()
-    ctx.arc(tp.px, tp.py, 10, 0, Math.PI * 2)
-    ctx.fillStyle = 'rgba(255, 214, 0, 0.30)'
+    ctx.arc(tp.px, tp.py, 9, 0, Math.PI * 2)
+    ctx.fillStyle = '#ffffff'
     ctx.fill()
 
     ctx.beginPath()
     ctx.arc(tp.px, tp.py, 5.5, 0, Math.PI * 2)
-    ctx.fillStyle = '#FFD600'
+    ctx.fillStyle = '#ffd54f'
     ctx.fill()
   }
 
-  // Vehicle position chevron (centered at bottom-third, pointing straight UP)
+  // White circle + Blue vehicle arrow
   ctx.save()
   ctx.translate(cx, cy)
   ctx.beginPath()
-  ctx.moveTo(0, -14)
-  ctx.lineTo(11, 11)
-  ctx.lineTo(0, 5)
-  ctx.lineTo(-11, 11)
-  ctx.closePath()
-  ctx.fillStyle = '#FFFFFF'
+  ctx.arc(0, 0, 18, 0, Math.PI * 2)
+  ctx.fillStyle = '#ffffff'
   ctx.fill()
-  ctx.strokeStyle = '#1E88E5'
-  ctx.lineWidth = 2.5
-  ctx.stroke()
+
+  ctx.beginPath()
+  ctx.moveTo(0, -11)
+  ctx.lineTo(8, 8)
+  ctx.lineTo(0, 3)
+  ctx.lineTo(-8, 8)
+  ctx.closePath()
+  ctx.fillStyle = '#1e73e8'
+  ctx.fill()
   ctx.restore()
 }

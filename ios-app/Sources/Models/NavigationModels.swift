@@ -226,7 +226,15 @@ struct WatchNavPayload: Codable {
     let nextTurnDistanceMeters: Int
     let remainingDistanceMeters: Int
     let etaSeconds: Int
+    let etaClockText: String
+    let currentTimeText: String
     let speedKmh: Int
+    let speedLimitKmh: Int
+    let showSpeedAndLimit: Bool
+    let showCameraAlerts: Bool
+    let cameraDistanceMeters: Int?
+    let latitude: Double
+    let longitude: Double
     let headingDeg: Double
     let alertLevel: Int // 0 = none, 1 = 300m, 2 = 100m, 3 = 25m / turn now, 4 = arrived
     let nextStepArrow: String?
