@@ -37,6 +37,8 @@
 	</dict>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>MiNavi Pro sử dụng Bluetooth để kiểm tra kết nối với Xiaomi Smart Band 9 Pro trước khi đồng bộ chỉ đường.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>MiNavi Pro sử dụng Bluetooth để kiểm tra kết nối với Xiaomi Smart Band 9 Pro trước khi đồng bộ chỉ đường.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>MiNavi Pro cần quyền vị trí chạy nền để tiếp tục dẫn đường chính xác và gửi chỉ dẫn sang Mi Band 9 Pro ngay cả khi khóa màn hình.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

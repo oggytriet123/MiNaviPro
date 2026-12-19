@@ -76,6 +76,11 @@ final class BandSyncManager: NSObject, ObservableObject {
     }
 
     func initializeBluetooth() {
+        // Guard against TCC crash if Info.plist is ever missing Bluetooth usage description
+        guard Bundle.main.object(forInfoDictionaryKey: "NSBluetoothAlwaysUsageDescription") != nil else {
+            bluetoothState = .unauthorized
+            return
+        }
         if centralManager == nil {
             centralManager = CBCentralManager(delegate: self, queue: nil)
         } else {

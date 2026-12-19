@@ -21,13 +21,14 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - path: Sources
+        excludes:
+          - App/Info.plist
       - path: Resources
-    info:
-      path: Sources/App/Info.plist
     settings:
       base:
         PRODUCT_NAME: MiNaviPro
         PRODUCT_BUNDLE_IDENTIFIER: com.minavipro.app
+        INFOPLIST_FILE: Sources/App/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: MiNavi Pro
         MARKETING_VERSION: "1.0.0"
         CURRENT_PROJECT_VERSION: "1"

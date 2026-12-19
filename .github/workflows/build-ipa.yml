@@ -34,6 +34,15 @@ jobs:
             DEVELOPMENT_TEAM="" \
             clean build
 
+      - name: Verify compiled Info.plist privacy keys
+        working-directory: ios-app
+        run: |
+          PLIST="build/Build/Products/Release-iphoneos/MiNaviPro.app/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :NSBluetoothAlwaysUsageDescription" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Print :NSLocationWhenInUseUsageDescription" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Print :UIBackgroundModes" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Print :LSApplicationQueriesSchemes" "$PLIST"
+
       - name: Package MiNaviPro.ipa
         working-directory: ios-app
         run: |

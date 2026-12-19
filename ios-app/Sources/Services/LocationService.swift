@@ -41,7 +41,9 @@ final class LocationService: NSObject, ObservableObject {
 
     func startUpdating() {
         guard !isSimulating else { return }
-        if authorizationStatus == .authorizedAlways || authorizationStatus == .authorizedWhenInUse {
+        let bgModes = Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String] ?? []
+        if bgModes.contains("location") &&
+            (authorizationStatus == .authorizedAlways || authorizationStatus == .authorizedWhenInUse) {
             manager.allowsBackgroundLocationUpdates = true
             manager.showsBackgroundLocationIndicator = true
         }
