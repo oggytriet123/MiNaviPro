@@ -72,8 +72,30 @@ struct BandConnectionView: View {
                     Text(L10n.text("Bước 1 • Kiểm tra Bluetooth Mi Band 9 Pro", "Step 1 • Mi Band 9 Pro Bluetooth", lang: settings.language))
                 }
 
-                // Step 2: Notification / Mi Fitness ANCS
+                // Step 2: Connect Mi Band via Mi Fitness (iOS ANCS)
                 Section {
+                    HStack {
+                        Image(systemName: bandSync.isMiFitnessInstalled ? "app.badge.checkmark.fill" : "arrow.down.app.fill")
+                            .foregroundStyle(bandSync.isMiFitnessInstalled ? .green : .orange)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L10n.text("Ứng dụng Mi Fitness", "Mi Fitness App", lang: settings.language))
+                                .font(.subheadline.weight(.semibold))
+                            Text(bandSync.isMiFitnessInstalled
+                                 ? L10n.text("Đã cài trên iPhone — Sẵn sàng liên kết", "Installed on iPhone — Ready to link", lang: settings.language)
+                                 : L10n.text("Chưa phát hiện Mi Fitness (bấm để mở/tải)", "Mi Fitness not detected (tap to open/install)", lang: settings.language))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Button(bandSync.isMiFitnessInstalled
+                               ? L10n.text("Mở Mi Fitness", "Open Mi Fitness", lang: settings.language)
+                               : L10n.text("Tải về", "Install", lang: settings.language)) {
+                            bandSync.openMiFitness()
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+                    }
+
                     HStack {
                         Image(systemName: bandSync.notificationAuthorized ? "bell.badge.fill" : "bell.slash.fill")
                             .foregroundStyle(bandSync.notificationAuthorized ? .green : .red)
@@ -92,18 +114,63 @@ struct BandConnectionView: View {
                                 bandSync.requestNotificationPermission()
                             }
                             .buttonStyle(.borderedProminent)
+                            .controlSize(.small)
+                        } else {
+                            Button(L10n.text("Cài đặt TB", "Notif Settings", lang: settings.language)) {
+                                bandSync.openAppNotificationSettings()
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
                         }
                     }
 
-                    Text(L10n.text(
-                        "Mở app Mi Fitness → Thiết bị → Thông báo ứng dụng → Bật thông báo cho \"MiNavi Pro\" (hoặc mục Khác).",
-                        "Open Mi Fitness → Device → App Notifications → Enable notifications for \"MiNavi Pro\" (or Other).",
-                        lang: settings.language
-                    ))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(L10n.text(
+                            "Thiết lập bắt buộc trên iPhone + Mi Fitness:",
+                            "Required setup on iPhone + Mi Fitness:",
+                            lang: settings.language
+                        ))
+                        .font(.caption.weight(.bold))
+
+                        Label {
+                            Text(L10n.text(
+                                "Trong Mi Fitness: Thiết bị → Thông báo và cuộc gọi → Thông báo ứng dụng → Bật \"Thông báo ứng dụng\" và bật mục \"Khác (Other)\" (trên iOS, app cài ngoài đi qua mục Khác).",
+                                "In Mi Fitness: Device → Notifications and calls → App notifications → Enable \"App notifications\" and turn on \"Other\" (on iOS, sideloaded apps route via Other).",
+                                lang: settings.language
+                            ))
+                        } icon: {
+                            Text("1.").font(.caption.weight(.bold)).foregroundStyle(.blue)
+                        }
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                        Label {
+                            Text(L10n.text(
+                                "Trong Cài đặt iPhone → Bluetooth → bấm (i) cạnh Mi Band 9 Pro → Bật \"Chia sẻ thông báo hệ thống\".",
+                                "In iPhone Settings → Bluetooth → tap (i) next to Mi Band 9 Pro → Enable \"Share System Notifications\".",
+                                lang: settings.language
+                            ))
+                        } icon: {
+                            Text("2.").font(.caption.weight(.bold)).foregroundStyle(.blue)
+                        }
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                        Label {
+                            Text(L10n.text(
+                                "Trong Cài đặt Thông báo của MiNavi Pro → \"Hiển thị bản xem trước\" chọn Luôn luôn hoặc Khi được mở khóa (không chọn Không bao giờ).",
+                                "In MiNavi Pro Notification Settings → set \"Show Previews\" to Always or When Unlocked (never Off).",
+                                lang: settings.language
+                            ))
+                        } icon: {
+                            Text("3.").font(.caption.weight(.bold)).foregroundStyle(.blue)
+                        }
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 4)
                 } header: {
-                    Text(L10n.text("Bước 2 • Bật chuyển tiếp trong Mi Fitness", "Step 2 • Enable Forwarding in Mi Fitness", lang: settings.language))
+                    Text(L10n.text("Bước 2 • Kết nối Mi Band qua Mi Fitness", "Step 2 • Link Mi Band via Mi Fitness", lang: settings.language))
                 }
 
                 // Step 3: Send Test Signal & Confirm
@@ -194,6 +261,7 @@ struct BandConnectionView: View {
             .onAppear {
                 bandSync.initializeBluetooth()
                 bandSync.refreshNotificationStatus()
+                bandSync.refreshMiFitnessStatus()
             }
         }
     }

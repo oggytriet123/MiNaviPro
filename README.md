@@ -39,12 +39,15 @@
 ## 2. Cách thiết lập kết nối với Mi Band 9 Pro thật (qua Mi Fitness)
 
 1. Đảm bảo **Mi Band 9 Pro** đang kết nối bình thường với iPhone qua ứng dụng **Mi Fitness**.
-2. Trong **Mi Fitness**: vào **Thiết bị → Thông báo ứng dụng** → bật chuyển tiếp thông báo cho **MiNavi Pro** (hoặc bật mục **Khác**).
-3. Mở **MiNavi Pro** trên iPhone → chạm vào thẻ trạng thái **Mi Band** ở phía trên:
+2. Trong **Mi Fitness**: vào **Thiết bị → Thông báo và cuộc gọi → Thông báo ứng dụng** → bật **Thông báo ứng dụng** và bật mục **Khác (Other)** *(trên iOS, Mi Fitness không liệt kê tên app cài ngoài riêng lẻ mà chuyển tiếp qua mục Khác)*.
+3. Trên **iPhone**:
+   - Vào **Cài đặt → Bluetooth** → bấm biểu tượng **(i)** cạnh **Xiaomi Smart Band 9 Pro** → bật **Chia sẻ thông báo hệ thống (Share System Notifications)**.
+   - Vào **Cài đặt → Thông báo → MiNavi Pro** → đặt **Hiển thị bản xem trước (Show Previews)** thành **Luôn luôn** hoặc **Khi được mở khóa**.
+4. Mở **MiNavi Pro** trên iPhone → chạm vào thẻ trạng thái **Mi Band** ở phía trên (có sẵn nút **Mở Mi Fitness** và **Cài đặt TB** ngay trong app):
    - **Bước 1:** Kiểm tra Bluetooth đang bật.
-   - **Bước 2:** Cấp quyền Thông báo iOS (ANCS).
+   - **Bước 2:** Bấm **Mở Mi Fitness** để kiểm tra bật mục **Khác** và cấp quyền Thông báo iOS (ANCS).
    - **Bước 3:** Nhấn **"Gửi tín hiệu Test sang Mi Band 9 Pro"** → thấy đồng hồ rung & hiện `↱ 100m • Rẽ phải` → bật **"Xác nhận Mi Band 9 Pro đã nhận tín hiệu"**.
-4. Chọn điểm đến (gõ ô tìm kiếm hoặc **chạm giữ trực tiếp lên bản đồ**), chọn chế độ **Xe máy**, nhấn **Bắt đầu dẫn đường** (hoặc **Test GPS** để chạy thử ngay tại nhà).
+5. Chọn điểm đến (gõ ô tìm kiếm hoặc **chạm giữ trực tiếp lên bản đồ**), chọn chế độ **Xe máy**, nhấn **Bắt đầu dẫn đường** (hoặc **Test GPS** để chạy thử ngay tại nhà).
 
 > **Mẹo dùng Valhalla ổn định hơn:** Mặc định app dùng server Valhalla cộng đồng miễn phí. Nếu cần độ ổn định cao hơn khi đi xa, bạn có thể đăng ký **Stadia Maps API Key** miễn phí rồi dán trực tiếp vào mục **Cài đặt** trong app iPhone (không cần build lại `.ipa`).
 

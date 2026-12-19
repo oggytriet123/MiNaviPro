@@ -1,6 +1,7 @@
 import Foundation
 import CoreBluetooth
 import UserNotifications
+import UIKit
 
 struct DetectedBandDevice: Identifiable, Equatable {
     let id: UUID
@@ -15,6 +16,7 @@ final class BandSyncManager: NSObject, ObservableObject {
     @Published var isScanning: Bool = false
     @Published var detectedBands: [DetectedBandDevice] = []
     @Published var notificationAuthorized: Bool = false
+    @Published var isMiFitnessInstalled: Bool = false
     @Published var isBandConfirmed: Bool {
         didSet { UserDefaults.standard.set(isBandConfirmed, forKey: "minavi.bandConfirmed") }
     }
@@ -40,6 +42,37 @@ final class BandSyncManager: NSObject, ObservableObject {
         super.init()
         UNUserNotificationCenter.current().delegate = self
         refreshNotificationStatus()
+        refreshMiFitnessStatus()
+    }
+
+    func refreshMiFitnessStatus() {
+        let schemes = ["miwear://", "xiaomiwear://", "mihealth://"]
+        isMiFitnessInstalled = schemes.contains { scheme in
+            guard let url = URL(string: scheme) else { return false }
+            return UIApplication.shared.canOpenURL(url)
+        }
+    }
+
+    func openMiFitness() {
+        let schemes = ["miwear://", "xiaomiwear://", "mihealth://"]
+        for scheme in schemes {
+            if let url = URL(string: scheme), UIApplication.shared.canOpenURL(url) {
+                UIApplication.shared.open(url)
+                return
+            }
+        }
+        // Fallback to Mi Fitness on Apple App Store if not installed
+        if let storeURL = URL(string: "https://apps.apple.com/app/id1380585690") {
+            UIApplication.shared.open(storeURL)
+        }
+    }
+
+    func openAppNotificationSettings() {
+        if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+            UIApplication.shared.open(url)
+        } else if let url = URL(string: UIApplication.openSettingsURLString) {
+            UIApplication.shared.open(url)
+        }
     }
 
     func initializeBluetooth() {
